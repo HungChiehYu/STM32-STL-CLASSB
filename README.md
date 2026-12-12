@@ -5,16 +5,6 @@ Class B 自測整合，使用 ST **X-CUBE-CLASSB-L4 STL V4.0.1**
 （UM3166 Rev 2）。Bootloader（BL）與 Application（AP）是兩個獨立的
 STM32CubeIDE 專案，STL 都已移植進去。
 
-> **目前階段：STL only。** SHA256 / ECDSA 驗證已於 2026-12-11 移除，
-> 先把 STL 做穩再往下。AP header 的 512 B 佈局保留，SHA / 簽章欄位
-> 填 0、不檢查；OTA 模組存在但未啟用。
->
-> **驗證狀態（誠實標示）：** Linux 本機與 CubeIDE 2.3.0 headless
-> 建置、CubeProgrammer `-sl` CRC 注入與離線驗證已通過；**Windows
-> CubeIDE 建置、PowerShell post-build、實機上電自測都還沒驗證**，
-> 不要把 Linux 結果當 Windows / 實機證據。本文件不構成 Class B
-> 認證通過的宣稱，UM3166 §4.4 Test 1 / Test 2 故障注入仍須實機執行。
-
 ## 1. 架構與分工
 
 | | BL | AP |
@@ -30,10 +20,7 @@ STM32CubeIDE 專案，STL 都已移植進去。
   基本檢查 → 向量表檢查 → 跳 AP（VTOR = `0x08018200`）。
 - **AP 流程：** STL 全測（在周邊初始化之前）→ 周邊初始化 →
   主迴圈週期測試（分段 Flash、RAM 滑動視窗）。
-- **量測架構：** TI BQ76952 AFE（I2C + CRC）量多串電芯電壓 / 電流 /
-  溫度，MCU ADC 量 pack 總電壓與部分溫度做交叉檢查。串數、I2C
-  速度、分壓比、NTC 型號等未定參數保持可設定，見
-  `bms_config_template.h`，不要寫死。
+
 
 ## 2. Flash / RAM 佈局
 
@@ -89,7 +76,7 @@ AP 的 `.fw_header` 定義在 `AP/Core/Src/app_header.c`，偏移由
 
 ## 5. Windows 建置
 
-工具鏈釘版：CubeIDE 1.10.0（使用者 Windows 現行版）、
+工具鏈釘版：CubeIDE (使用者 Windows 現行版）、
 CubeProgrammer 2.24.0（助理環境驗證 `-sl` 的版本，Windows 請記錄
 實際版本）、Python 3、PowerShell 5.1。Debug（`-O0`）與
 Release（`-Os`）產物不同，交付 / 實機驗證以 Release 為準。
@@ -240,9 +227,7 @@ RWX LOAD segment 警告是 IAR 建置的 `STL_Lib.a` 造成，無害。
 - **OTA（Bank 2）：** `BL/Core/Src/bl_stl_crc_gen.c` 是 BL 自行
   生成 STL CRC 的模組（使用者選定方案），目前未接線。bank 切換
   方式（BFB2 或固定跳轉）、有效旗標位置、OTA 接收協定未定。
-- **未定參數：** BMS 串數 / 電壓範圍、I2C 速度、ADC 分壓比、
-  NTC 型號、交叉檢查容差、FET 極性、AP 版本號政策。
-  全部保持可設定，不寫死、不自行定案。
+
 
 ## 11. 專案結構
 
